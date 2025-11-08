@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>FoodExpress - Food Delivery</title>
+  <style>
+    /* RESET */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: linear-gradient(to bottom right, #fff4e6, #ffe4e1);
+      color: #333;
+      min-height: 100vh;
+      padding-bottom: 50px;
+    }
+
+    header {
+      background: linear-gradient(to right, #ff6b6b, #f9ca24);
+      padding: 20px;
+      color: white;
+      text-align: center;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+
+    h1 {
+      font-size: 2rem;
+    }
+
+    .container {
+      max-width: 1000px;
+      margin: 30px auto;
+      padding: 20px;
+    }
+
+    .menu, .cart {
+      padding: 20px;
+      background: white;
+      border-radius: 10px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+      margin-bottom: 30px;
+    }
+
+    .menu h2, .cart h2 {
+      margin-bottom: 15px;
+      color: #e67e22;
+    }
+
+    .food-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+    }
+
+    .food-item {
+      flex: 1 1 200px;
+      background: #fdfdfd;
+      border: 1px solid #eee;
+      border-radius: 8px;
+      padding: 10px;
+      text-align: center;
+      transition: transform 0.3s ease;
+    }
+
+    .food-item:hover {
+      transform: scale(1.05);
+    }
+
+    .food-item img {
+      max-width: 100%;
+      border-radius: 5px;
+      height: 150px;
+      object-fit: cover;
+    }
+
+    .food-item h3 {
+      margin: 10px 0;
+      color: #c0392b;
+    }
+
+    .food-item button {
+      background: #f39c12;
+      border: none;
+      padding: 8px 15px;
+      color: white;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    .cart ul {
+      list-style: none;
+    }
+
+    .cart li {
+      display: flex;
+      justify-content: space-between;
+      padding: 8px 0;
+      border-bottom: 1px solid #eee;
+    }
+
+    .cart button {
+      margin-top: 15px;
+      background: #2ecc71;
+      border: none;
+      padding: 10px;
+      color: white;
+      width: 100%;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    .confirmation {
+      background: #dff9fb;
+      padding: 20px;
+      text-align: center;
+      border: 2px dashed #7ed6df;
+      border-radius: 10px;
+      display: none;
+    }
+
+    footer {
+      text-align: center;
+      padding: 20px;
+      background: #f9ca24;
+      position: fixed;
+      bottom: 0;
+      width: 100%;
+      color: white;
+      font-weight: bold;
+    }
+
+    @media (max-width: 600px) {
+      .food-list {
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>🍕 FoodExpress - Order Your Favorite Food</h1>
+  </header>
+
+  <div class="container">
+
+    <section class="menu">
+      <h2>🍽 Menu</h2>
+      <div class="food-list" id="menuList"></div>
+    </section>
+
+    <section class="cart">
+      <h2>🛒 Cart</h2>
+      <ul id="cartItems"></ul>
+      <button onclick="confirmOrder()">✅ Confirm Order</button>
+    </section>
+
+    <section class="confirmation" id="confirmationBox">
+      <h2>🎉 Order Confirmed!</h2>
+      <p>Thank you for ordering with FoodExpress! Your delicious food is on its way. 🚗💨</p>
+    </section>
+
+  </div>
+
+  <footer>
+    &copy; 2025 FoodExpress
+  </footer>
+
+  <script>
+  // Menu data (short valid image URLs)
+  const menu = [
+    { name: 'Margherita Pizza', price: 12, image: 'https://via.placeholder.com/200x150?text=Pizza' },
+    { name: 'Burger Deluxe', price: 10, image: 'https://via.placeholder.com/200x150?text=Burger' },
+    { name: 'Pasta Alfredo', price: 11, image: 'https://via.placeholder.com/200x150?text=Pasta' },
+    { name: 'Caesar Salad', price: 9, image: 'https://via.placeholder.com/200x150?text=Salad' }
+  ];
+
+  const menuList = document.getElementById("menuList");
+  const cartItems = document.getElementById("cartItems");
+  const confirmationBox = document.getElementById("confirmationBox");
+  let cart = [];
+
+  // Render menu
+  menu.forEach(item => {
+    const div = document.createElement("div");
+    div.classList.add("food-item");
+    div.innerHTML = `
+      <img src="${item.image}" alt="${item.name}">
+      <h3>${item.name}</h3>
+      <p>$${item.price.toFixed(2)}</p>
+      <button onclick="addToCart('${item.name}', ${item.price})">Add to Cart</button>
+    `;
+    menuList.appendChild(div);
+  });
+
+  // Add to cart
+  function addToCart(name, price) {
+    cart.push({ name, price });
+    updateCart();
+  }
+
+  // Update cart
+  function updateCart() {
+    cartItems.innerHTML = "";
+    cart.forEach((item, index) => {
+      const li = document.createElement("li");
+      li.innerHTML = `${item.name} - $${item.price.toFixed(2)} 
+        <button style="background:#e74c3c;padding:3px 6px;border:none;color:white;border-radius:3px;cursor:pointer;" onclick="removeFromCart(${index})">Remove</button>`;
+      cartItems.appendChild(li);
+    });
+  }
+
+  // Remove item
+  function removeFromCart(index) {
+    cart.splice(index, 1);
+    updateCart();
+  }
+
+  // Confirm order
+  function confirmOrder() {
+    if (cart.length === 0) {
+      alert("Your cart is empty!");
+      return;
+    }
+    confirmationBox.style.display = "block";
+    cart = [];
+    updateCart();
+    window.scrollTo({ top: confirmationBox.offsetTop, behavior: 'smooth' });
+  }
+</script>
+</body>
+</html>
